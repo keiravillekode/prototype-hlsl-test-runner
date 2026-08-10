@@ -1,7 +1,7 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # Synopsis:
-# Test the test runner by running it against a predefined set of solutions 
+# Test the test runner by running it against a predefined set of solutions
 # with an expected output.
 
 # Output:
@@ -11,19 +11,42 @@
 # Example:
 # ./bin/run-tests.sh
 
+set -uo pipefail
+
 exit_code=0
 
-# Iterate over all test directories
-for test_dir in tests/*; do
+# Fixture directories are named for what they exercise rather than for an
+# exercise slug, so that one exercise can appear more than once. The slug is
+# taken from the test shader's filename, or from a `slug` file for the fixtures
+# that deliberately ship no test shader.
+fixture_slug() {
+    local fixture_dir="$1" shader
+
+    if [[ -f "${fixture_dir}/slug" ]]; then
+        head -n 1 "${fixture_dir}/slug"
+        return
+    fi
+
+    for shader in "${fixture_dir}"/*_test.hlsl; do
+        [[ -f "${shader}" ]] || continue
+        shader="${shader##*/}"
+        printf '%s\n' "${shader%_test.hlsl}"
+        return
+    done
+}
+
+for test_dir in tests/*/; do
     test_dir_name=$(basename "${test_dir}")
     test_dir_path=$(realpath "${test_dir}")
 
-    bin/run.sh "${test_dir_name}" "${test_dir_path}" "${test_dir_path}"
+    slug=$(fixture_slug "${test_dir_path}")
+    if [[ -z "${slug}" ]]; then
+        echo "${test_dir_name}: no *_test.hlsl and no slug file"
+        exit_code=1
+        continue
+    fi
 
-    # OPTIONAL: Normalize the results file
-    # If the results.json file contains information that changes between 
-    # different test runs (e.g. timing information or paths), you should normalize
-    # the results file to allow the diff comparison below to work as expected
+    bin/run.sh "${slug}" "${test_dir_path}" "${test_dir_path}"
 
     file="results.json"
     expected_file="expected_${file}"
@@ -34,4 +57,4 @@ for test_dir in tests/*; do
     fi
 done
 
-exit ${exit_code}
+exit "${exit_code}"

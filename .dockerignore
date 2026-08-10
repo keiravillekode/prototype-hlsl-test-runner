@@ -4,7 +4,13 @@
 .gitattributes
 .gitignore
 Dockerfile
+build/
+vendor/
+tests/
+bin/benchmark.sh
+bin/benchmark-in-docker.sh
+bin/dev-env.sh
+bin/dev-setup.sh
 bin/run-in-docker.sh
 bin/run-tests-in-docker.sh
 bin/run-tests.sh
-tests/

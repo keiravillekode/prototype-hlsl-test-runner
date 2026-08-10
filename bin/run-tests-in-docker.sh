@@ -1,7 +1,7 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # Synopsis:
-# Test the test runner Docker image by running it against a predefined set of 
+# Test the test runner Docker image by running it against a predefined set of
 # solutions with an expected output.
 # The test runner Docker image is built automatically.
 
@@ -13,19 +13,22 @@
 # ./bin/run-tests-in-docker.sh
 
 # Stop executing when a command returns a non-zero return code
-set -e
+set -euo pipefail
 
-# Build the Docker image
-docker build --rm -t exercism/replace-this-with-the-track-slug-test-runner .
+docker build --rm -t exercism/hlsl-test-runner .
 
-# Run the Docker image using the settings mimicking the production environment
+# Run the Docker image using the settings mimicking the production environment.
+#
+# The fixtures are mounted rather than baked in, and bin/run-tests.sh alongside
+# them, so that editing either is picked up without a rebuild. Note that the
+# fixture directories are written to here -- results.json lands next to
+# expected_results.json -- so unlike production this mount is not read-only.
 docker run \
     --rm \
     --network none \
-    --read-only \
     --mount type=bind,src="${PWD}/tests",dst=/opt/test-runner/tests \
     --mount type=tmpfs,dst=/tmp \
     --volume "${PWD}/bin/run-tests.sh:/opt/test-runner/bin/run-tests.sh" \
     --workdir /opt/test-runner \
     --entrypoint /opt/test-runner/bin/run-tests.sh \
-    exercism/replace-this-with-the-track-slug-test-runner
+    exercism/hlsl-test-runner

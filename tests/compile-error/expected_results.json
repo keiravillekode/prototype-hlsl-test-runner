@@ -1,0 +1,5 @@
+{
+  "version": 3,
+  "status": "error",
+  "message": "Your shader did not compile.\n\nIn file included from <solution-dir>/leap_test.hlsl:2:\n<solution-dir>/leap.hlsl:4:25: error: expected ';' after return statement\n    return year % 4 == 0\n                        ^\n                        ;"
+}

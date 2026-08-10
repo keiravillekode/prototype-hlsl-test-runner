@@ -1,0 +1,56 @@
+{
+  "version": 3,
+  "status": "fail",
+  "tests": [
+    {
+      "name": "zero saturation is grey whatever the hue",
+      "status": "pass"
+    },
+    {
+      "name": "zero value is black",
+      "status": "pass"
+    },
+    {
+      "name": "hue zero is red",
+      "status": "pass"
+    },
+    {
+      "name": "one third of the way round is green",
+      "status": "fail",
+      "message": "Expected (0, 1, 0) but got (0, 0, 1) (tolerance 0.0001)"
+    },
+    {
+      "name": "two thirds of the way round is blue",
+      "status": "fail",
+      "message": "Expected (0, 0, 1) but got (0, 1, 0) (tolerance 0.0001)"
+    },
+    {
+      "name": "between red and green is yellow",
+      "status": "fail",
+      "message": "Expected (1, 1, 0) but got (1, 0, 1) (tolerance 0.0001)"
+    },
+    {
+      "name": "between green and blue is cyan",
+      "status": "pass"
+    },
+    {
+      "name": "between blue and red is magenta",
+      "status": "fail",
+      "message": "Expected (1, 0, 1) but got (1, 1, 0) (tolerance 0.0001)"
+    },
+    {
+      "name": "partial saturation mixes towards white",
+      "status": "pass"
+    },
+    {
+      "name": "value scales the whole colour",
+      "status": "fail",
+      "message": "Expected (0, 0.5, 0) but got (0, 0, 0.5) (tolerance 0.0001)"
+    },
+    {
+      "name": "a hue inside a sector interpolates between its ends",
+      "status": "fail",
+      "message": "Expected (1, 0.48, 0) but got (1, 0, 0.48) (tolerance 0.0001)"
+    }
+  ]
+}

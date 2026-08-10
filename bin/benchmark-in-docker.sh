@@ -13,7 +13,7 @@
 # Example:
 # ./bin/benchmark-in-docker.sh
 
-set -eo pipefail
+set -euo pipefail
 
 die() { echo "$*" >&2; exit 1; }
 
@@ -25,14 +25,27 @@ required_tool() {
 required_tool docker
 required_tool hyperfine
 
-# Pre-build the Docker image
-if [[ -z "${SKIP_DOCKER_BUILD}" ]]; then
-  docker build --rm -t exercism/replace-this-with-the-track-slug-test-runner .
+if [[ -z "${SKIP_DOCKER_BUILD:-}" ]]; then
+    docker build --rm -t exercism/hlsl-test-runner .
 else
-  echo "Skipping docker build because SKIP_DOCKER_BUILD is set."
+    echo "Skipping docker build because SKIP_DOCKER_BUILD is set."
 fi
 
-hyperfine \
-    --parameter-list slug "$(find tests -maxdepth 1 -mindepth 1 -type d -printf $'%f\n' | paste -sd ",")" \
-    --prepare 'git clean -xdfq tests/{slug}' \
-    'SKIP_DOCKER_BUILD=true bin/run-in-docker.sh {slug} tests/{slug} tests/{slug}'
+# Fixture directories are not named for their exercise -- see bin/run-tests.sh
+# -- so each command is spelled out rather than driven by a parameter list.
+commands=()
+for test_dir in tests/*/; do
+    test_dir="${test_dir%/}"
+    for shader in "${test_dir}"/*_test.hlsl; do
+        [[ -f "${shader}" ]] || continue
+        shader="${shader##*/}"
+        commands+=("SKIP_DOCKER_BUILD=true bin/run-in-docker.sh ${shader%_test.hlsl} ${test_dir} ${test_dir}")
+        break
+    done
+done
+
+(( ${#commands[@]} )) || die "no benchmarkable fixtures under tests/"
+
+# `git clean -xdfq tests` would be the obvious cleanup, but it also deletes
+# fixtures that have not been committed yet. Only the generated file needs to go.
+hyperfine --prepare 'rm -f tests/*/results.json' "${commands[@]}"
