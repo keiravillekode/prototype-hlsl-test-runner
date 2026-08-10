@@ -1,1 +1,4 @@
 /tests/**/*/results.json
+/vendor/
+/build/
+/bin/dev-env.sh

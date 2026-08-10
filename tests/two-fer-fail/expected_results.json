@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "status": "fail",
+  "tests": [
+    {
+      "name": "twoFer: no name given",
+      "status": "pass"
+    },
+    {
+      "name": "twoFer: a name given",
+      "status": "fail",
+      "message": "Expected \"One for Alice, one for me.\" but got \"One for you, one for me.\""
+    },
+    {
+      "name": "twoFer: another name given",
+      "status": "fail",
+      "message": "Expected \"One for Bob, one for me.\" but got \"One for you, one for me.\""
+    }
+  ]
+}

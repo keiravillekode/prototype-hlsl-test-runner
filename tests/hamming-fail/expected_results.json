@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "status": "fail",
+  "tests": [
+    {
+      "name": "distance: empty strands",
+      "status": "pass"
+    },
+    {
+      "name": "distance: single letter identical strands",
+      "status": "pass"
+    },
+    {
+      "name": "distance: single letter different strands",
+      "status": "pass"
+    },
+    {
+      "name": "distance: long identical strands",
+      "status": "pass"
+    },
+    {
+      "name": "distance: long different strands",
+      "status": "pass"
+    },
+    {
+      "name": "distance: disallow first strand longer",
+      "status": "fail",
+      "message": "Expected -1 but got 2"
+    },
+    {
+      "name": "distance: disallow second strand longer",
+      "status": "fail",
+      "message": "Expected -1 but got 2"
+    },
+    {
+      "name": "distance: disallow left empty strand",
+      "status": "fail",
+      "message": "Expected -1 but got 0"
+    },
+    {
+      "name": "distance: disallow right empty strand",
+      "status": "fail",
+      "message": "Expected -1 but got 1"
+    }
+  ]
+}

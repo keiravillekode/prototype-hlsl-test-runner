@@ -1,0 +1,24 @@
+# Each entry names one test case, in the order the test shader records them.
+#
+# task_id links a case to a numbered task in the exercise's instructions.md.
+# Concept exercises set it; practice exercises leave it out.
+
+[[case]]
+uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e01"
+name = "expected minutes in oven"
+task_id = 1
+
+[[case]]
+uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e02"
+name = "remaining minutes in oven: part way through"
+task_id = 2
+
+[[case]]
+uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e03"
+name = "remaining minutes in oven: done"
+task_id = 2
+
+[[case]]
+uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e04"
+name = "preparation time"
+task_id = 3

@@ -9,9 +9,16 @@
 
 # Serialisation
 *.json     text
+*.toml     text eol=lf
 
 # Text files where line endings should be preserved
 *.patch    -text
+
+# Source
+*.awk      text eol=lf
+*.cpp      text eol=lf
+*.hlsl     text eol=lf
+CMakeLists.txt    text eol=lf
 
 # Docker
 Dockerfile        text

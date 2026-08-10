@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # Synopsis:
 # Run the test runner on a solution using the test runner Docker image.
@@ -17,10 +17,9 @@
 # ./bin/run-in-docker.sh two-fer path/to/solution/folder/ path/to/output/directory/
 
 # Stop executing when a command returns a non-zero return code
-set -e
+set -euo pipefail
 
-# If any required arguments is missing, print the usage and exit
-if [ -z "$1" ] || [ -z "$2" ] || [ -z "$3" ]; then
+if [[ -z "${1:-}" || -z "${2:-}" || -z "${3:-}" ]]; then
     echo "usage: ./bin/run-in-docker.sh exercise-slug path/to/solution/folder/ path/to/output/directory/"
     exit 1
 fi
@@ -29,11 +28,9 @@ slug="$1"
 solution_dir=$(realpath "${2%/}")
 output_dir=$(realpath "${3%/}")
 
-# Create the output directory if it doesn't exist
 mkdir -p "${output_dir}"
 
-# Build the Docker image
-docker build --rm -t exercism/replace-this-with-the-track-slug-test-runner .
+docker build --rm -t exercism/hlsl-test-runner .
 
 # Run the Docker image using the settings mimicking the production environment
 docker run \
@@ -43,4 +40,4 @@ docker run \
     --mount type=bind,src="${solution_dir}",dst=/solution \
     --mount type=bind,src="${output_dir}",dst=/output \
     --mount type=tmpfs,dst=/tmp \
-    exercism/replace-this-with-the-track-slug-test-runner "${slug}" /solution /output 
+    exercism/hlsl-test-runner "${slug}" /solution /output

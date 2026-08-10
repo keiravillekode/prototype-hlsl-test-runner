@@ -10,7 +10,7 @@
 # Example:
 # ./bin/benchmark.sh
 
-set -eo pipefail
+set -euo pipefail
 
 die() { echo "$*" >&2; exit 1; }
 
@@ -21,7 +21,21 @@ required_tool() {
 
 required_tool hyperfine
 
-hyperfine \
-    --parameter-list slug "$(find tests -maxdepth 1 -mindepth 1 -type d -printf $'%f\n' | paste -sd ",")" \
-    --prepare 'git clean -xdfq tests/{slug}' \
-    'bin/run.sh {slug} tests/{slug} tests/{slug}'
+# Fixture directories are not named for their exercise -- see bin/run-tests.sh
+# -- so each command is spelled out rather than driven by a parameter list.
+commands=()
+for test_dir in tests/*/; do
+    test_dir="${test_dir%/}"
+    for shader in "${test_dir}"/*_test.hlsl; do
+        [[ -f "${shader}" ]] || continue
+        shader="${shader##*/}"
+        commands+=("bin/run.sh ${shader%_test.hlsl} ${test_dir} ${test_dir}")
+        break
+    done
+done
+
+(( ${#commands[@]} )) || die "no benchmarkable fixtures under tests/"
+
+# `git clean -xdfq tests` would be the obvious cleanup, but it also deletes
+# fixtures that have not been committed yet. Only the generated file needs to go.
+hyperfine --prepare 'rm -f tests/*/results.json' "${commands[@]}"
