@@ -109,26 +109,34 @@ fi
 # jq flattens the raw words into a header line plus one line per case, gawk
 # turns those into one tab-separated record per case, and jq assembles the
 # document. Splitting it this way keeps all JSON escaping inside jq.
+#
+# The redirections belong to the group rather than to the final jq: a bare
+# `2> file` after a pipeline captures only the last stage's diagnostics, which
+# would silently discard everything gawk has to say about a bad manifest.
 report_log="${work_dir}/report.log"
-if ! jq -r '"\(.stride) \(.textMax)", (.cases[] | map(tostring) | join(" "))' "${raw_json}" \
+if ! { jq -r '"\(.stride) \(.textMax)", (.cases[] | map(tostring) | join(" "))' "${raw_json}" \
         | gawk -f "${report_awk}" "${tests_toml}" - \
         | jq -n -R '
             [
                 inputs
                 | split("\t")
-                | {name: .[2], status: .[0]}
+                | {name: (.[2] | fromjson)}
+                    + (if .[3] == "" then {} else {test_code: (.[3] | fromjson)} end)
+                    + {status: .[0]}
                     + (if .[1] == "" then {} else {task_id: (.[1] | tonumber)} end)
-                    + (if .[3] == "" then {} else {message: .[3]} end)
+                    + (if .[4] == "" then {} else {message: .[4]} end)
             ]
             | {
                 version: 3,
                 status: (if all(.[]; .status == "pass") then "pass" else "fail" end),
                 tests: .
               }
-          ' > "${work_dir}/results.json" 2> "${report_log}"; then
+          '; } > "${work_dir}/results.json" 2> "${report_log}"; then
+    message=$(sed -e "s|${work_dir}/|<solution-dir>/|g" \
+                  -e "s|${solution_dir}/|<solution-dir>/|g" "${report_log}")
     write_error "The test runner failed to format results.
 
-$(< "${report_log}")"
+${message}"
 fi
 
 mv "${work_dir}/results.json" "${results_file}"

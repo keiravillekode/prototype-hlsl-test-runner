@@ -1,0 +1,5 @@
+{
+  "version": 3,
+  "status": "error",
+  "message": "The test runner failed to format results.\n\nreport.awk: only single-line basic strings are supported, in <solution-dir>/.meta/tests.toml line 9: \"\"\""
+}

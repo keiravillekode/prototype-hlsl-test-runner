@@ -5,16 +5,26 @@
 #   gawk -f report.awk <tests.toml> -
 #
 # The first file is the exercise's .meta/tests.toml, which supplies each case's
-# human-readable name and, for concept exercises, its task_id. Standard input
-# is hlsl-runner's output flattened by jq: a header line "<stride> <textMax>"
-# followed by one line per case holding that case's raw 32-bit words.
+# human-readable name, its test_code, and for concept exercises its task_id.
+# Standard input is hlsl-runner's output flattened by jq: a header line
+# "<stride> <textMax>" followed by one line per case holding that case's raw
+# 32-bit words.
 #
 # One tab-separated record per case is written to standard output:
 #
-#   <status> TAB <task_id> TAB <name> TAB <message>
+#   <status> TAB <task_id> TAB <name> TAB <test_code> TAB <message>
 #
-# task_id and message are empty when they do not apply. Nothing here emits
-# JSON; run.sh pipes these records through jq, which owns all the escaping.
+# task_id, test_code and message are empty when they do not apply. Nothing here
+# emits JSON; run.sh pipes these records through jq, which owns all the
+# escaping.
+#
+# name and test_code are passed through as the TOML source spelled them, quotes
+# and all, because a single-line TOML basic string is also a JSON string
+# literal: jq decodes them with fromjson, so escape handling has exactly one
+# implementation rather than one here and one there. It also keeps the records
+# splittable -- an escaped \t or \n cannot be mistaken for a field or record
+# separator. TOML's multi-line ("""), literal ('), and multi-line literal
+# forms share neither property and are rejected rather than mangled.
 #
 # The word layout is defined by include/testing.hlsl and must be read
 # alongside it:
@@ -36,32 +46,31 @@ function fail(message) {
     exit 1
 }
 
-# TOML basic strings reach us with only \" and \\ escaped, which is all
-# hlslgen.escape() produces. Dropping the backslash and keeping the character
-# after it handles both without the ordering trap of two chained gsubs.
-function toml_unescape(text,   i, character, out) {
-    out = ""
-    for (i = 1; i <= length(text); i++) {
-        character = substr(text, i, 1)
-        if (character == "\\" && i < length(text)) {
-            i++
-            character = substr(text, i, 1)
-        }
-        out = out character
-    }
-    return out
-}
+# Return a single-line TOML basic string exactly as written, quotes included,
+# ready for jq's fromjson. A literal tab is legal inside a TOML basic string but
+# would split the record downstream, so it -- and only it, since TOML forbids
+# every other bare control character here -- is rewritten to its escape.
+function toml_string(line,   value, first, last, body) {
+    value = substr(line, index(line, "=") + 1)
+    sub(/^[[:space:]]+/, "", value)
 
-function toml_string(line,   first, last) {
-    first = index(line, "\"")
-    last = length(line)
-    while (last > first && substr(line, last, 1) != "\"") {
+    if (value ~ /^"""/ || value ~ /^'/) {
+        fail("only single-line basic strings are supported, in " \
+             FILENAME " line " FNR ": " value)
+    }
+
+    first = index(value, "\"")
+    last = length(value)
+    while (last > first && substr(value, last, 1) != "\"") {
         last--
     }
-    if (last <= first) {
+    if (first == 0 || last <= first) {
         fail("malformed string in " FILENAME " line " FNR)
     }
-    return toml_unescape(substr(line, first + 1, last - first - 1))
+
+    body = substr(value, first, last - first + 1)
+    gsub(/\t/, "\\t", body)
+    return body
 }
 
 function toml_number(line,   value) {
@@ -173,6 +182,7 @@ BEGIN {
 NR == FNR && /^[[:space:]]*\[\[case\]\][[:space:]]*$/ {
     named++
     task[named] = ""
+    code[named] = ""
     next
 }
 
@@ -181,9 +191,14 @@ NR == FNR && /^[[:space:]]*name[[:space:]]*=/ {
         fail("name outside a [[case]] table in " FILENAME " line " FNR)
     }
     name[named] = toml_string($0)
-    # A tab in a name would split the record below. Names are generated, so
-    # this should never fire, but silently corrupting the report is worse.
-    gsub(/\t/, " ", name[named])
+    next
+}
+
+NR == FNR && /^[[:space:]]*test_code[[:space:]]*=/ {
+    if (named == 0) {
+        fail("test_code outside a [[case]] table in " FILENAME " line " FNR)
+    }
+    code[named] = toml_string($0)
     next
 }
 
@@ -217,21 +232,21 @@ FNR == 1 {
     }
 
     if ($1 == STATUS_PASS) {
-        printf "pass\t%s\t%s\t\n", task[ran], name[ran]
+        printf "pass\t%s\t%s\t%s\t\n", task[ran], name[ran], code[ran]
         next
     }
 
     if ($1 == STATUS_NOT_RUN) {
         # The thread for this case never wrote a result. Almost always a shader
         # that returned early or trapped.
-        printf "error\t%s\t%s\tThis test did not run. The shader may have exited early.\n",
-            task[ran], name[ran]
+        printf "error\t%s\t%s\t%s\tThis test did not run. The shader may have exited early.\n",
+            task[ran], name[ran], code[ran]
         next
     }
 
     note = describe($2, $3)
-    printf "fail\t%s\t%s\tExpected %s but got %s%s\n",
-        task[ran], name[ran], expected, actual, note
+    printf "fail\t%s\t%s\t%s\tExpected %s but got %s%s\n",
+        task[ran], name[ran], code[ran], expected, actual, note
 }
 
 END {

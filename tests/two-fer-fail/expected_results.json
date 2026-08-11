@@ -4,15 +4,18 @@
   "tests": [
     {
       "name": "twoFer: no name given",
+      "test_code": "TwoFer with no name returns \"One for you, one for me.\" (24 characters).",
       "status": "pass"
     },
     {
       "name": "twoFer: a name given",
+      "test_code": "TwoFer with the name \"Alice\" returns \"One for Alice, one for me.\" (26 characters).",
       "status": "fail",
       "message": "Expected \"One for Alice, one for me.\" but got \"One for you, one for me.\""
     },
     {
       "name": "twoFer: another name given",
+      "test_code": "TwoFer with the name \"Bob\" returns \"One for Bob, one for me.\" (24 characters).",
       "status": "fail",
       "message": "Expected \"One for Bob, one for me.\" but got \"One for you, one for me.\""
     }

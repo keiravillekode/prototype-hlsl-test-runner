@@ -26,8 +26,28 @@ host and the reporter document their dependence on it.
 
 Test case names come from the exercise's `.meta/tests.toml`, in the order the shader
 records them, so the failure the website shows is the failure the student expects.
-A case may also carry `task_id = <n>`, which links it to a numbered task in a concept
-exercise's `instructions.md`; practice exercises leave it out.
+Two further per-case keys are optional:
+
+```toml
+[[case]]
+uuid = "..."
+name = "remaining minutes in oven: part way through"
+test_code = "RemainingMinutesInOven(30) returns 10: 30 of the 40 minutes have elapsed."
+task_id = 2
+```
+
+`test_code` describes the function being called, the input passed in, and the expected
+output. The interface requires it for concept exercises, where the student never sees
+the test shader, and recommends it for practice exercises. `task_id` links a case to a
+numbered task in a concept exercise's `instructions.md`. Either may be omitted, and a
+practice exercise typically omits `task_id`.
+
+Both must be written as single-line TOML basic strings — `"..."`, with `\n`, `\t` and
+`\"` escapes, which is exactly what Python's `json.dumps` emits. The reporter passes
+them through to `jq` verbatim and lets `fromjson` decode them, so escape handling has
+one implementation rather than two. TOML's `"""` and `'...'` forms have no such
+correspondence and are rejected with a diagnostic naming the offending line, rather
+than being silently mangled.
 
 ## Getting started
 
@@ -87,15 +107,16 @@ fixtures that deliberately ship no test shader.
 
 | Fixture | Covers |
 | --- | --- |
-| `leap-pass` | every case passing; `status: "pass"` |
-| `leap-fail` | boolean assertions |
-| `concept-tasks` | `task_id`, and unsigned assertions |
+| `leap-pass` | every case passing; `status: "pass"`; no `test_code` |
+| `leap-fail` | boolean assertions; `test_code` without `task_id` |
+| `concept-tasks` | `task_id` and `test_code`, including an escaped newline; unsigned assertions |
 | `hamming-fail` | signed assertions, including the track's `-1` error convention |
 | `hsv-to-rgb-fail` | float vectors and the tolerance suffix |
-| `two-fer-fail` | text assertions |
+| `two-fer-fail` | text assertions; `test_code` containing escaped quotes |
 | `case-not-run` | a shader thread that records no result |
 | `compile-error` | `status: "error"` with a DXC diagnostic |
 | `missing-manifest`, `missing-test-shader` | a malformed solution directory |
+| `test-code-unsupported` | a `"""` string in the manifest, rejected by name and line |
 
 ## Run the tests using Docker
 

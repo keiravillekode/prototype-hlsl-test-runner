@@ -6,11 +6,14 @@
 [[case]]
 uuid = "1cf3e15a-a3d7-4a87-aeb3-ba1b43bc8dce"
 name = "twoFer: no name given"
+test_code = "TwoFer with no name returns \"One for you, one for me.\" (24 characters)."
 
 [[case]]
 uuid = "b4c6dbb8-b4fb-42c2-bafd-10785abe7709"
 name = "twoFer: a name given"
+test_code = "TwoFer with the name \"Alice\" returns \"One for Alice, one for me.\" (26 characters)."
 
 [[case]]
 uuid = "3549048d-1a6e-4653-9a79-b0bda163e8d5"
 name = "twoFer: another name given"
+test_code = "TwoFer with the name \"Bob\" returns \"One for Bob, one for me.\" (24 characters)."
