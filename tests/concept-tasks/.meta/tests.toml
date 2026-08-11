@@ -6,19 +6,23 @@
 [[case]]
 uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e01"
 name = "expected minutes in oven"
+test_code = "ExpectedMinutesInOven() returns 40, the oven time the recipe calls for."
 task_id = 1
 
 [[case]]
 uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e02"
 name = "remaining minutes in oven: part way through"
+test_code = "RemainingMinutesInOven(30) returns 10: 30 of the 40 minutes have elapsed."
 task_id = 2
 
 [[case]]
 uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e03"
 name = "remaining minutes in oven: done"
+test_code = "RemainingMinutesInOven(40) returns 0, because the lasagna is done."
 task_id = 2
 
 [[case]]
 uuid = "9d4e1a30-3f5e-4a01-9b7a-3c6f0b1d2e04"
 name = "preparation time"
+test_code = "PreparationTime(3) returns 6.\nEach of the 3 layers takes 2 minutes to prepare."
 task_id = 3

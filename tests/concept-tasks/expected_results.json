@@ -4,21 +4,25 @@
   "tests": [
     {
       "name": "expected minutes in oven",
+      "test_code": "ExpectedMinutesInOven() returns 40, the oven time the recipe calls for.",
       "status": "pass",
       "task_id": 1
     },
     {
       "name": "remaining minutes in oven: part way through",
+      "test_code": "RemainingMinutesInOven(30) returns 10: 30 of the 40 minutes have elapsed.",
       "status": "pass",
       "task_id": 2
     },
     {
       "name": "remaining minutes in oven: done",
+      "test_code": "RemainingMinutesInOven(40) returns 0, because the lasagna is done.",
       "status": "pass",
       "task_id": 2
     },
     {
       "name": "preparation time",
+      "test_code": "PreparationTime(3) returns 6.\nEach of the 3 layers takes 2 minutes to prepare.",
       "status": "fail",
       "task_id": 3,
       "message": "Expected 6 but got 9"
